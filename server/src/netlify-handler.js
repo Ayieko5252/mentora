@@ -1,5 +1,8 @@
 // Netlify Functions entry for the Express API. Kept under server/ so its imports
-// resolve from server/node_modules at bundle time.
+// resolve from server/node_modules at bundle time. The db-url-setup import must
+// come first: it bridges NETLIFY_DATABASE_URL -> DATABASE_URL before the Prisma
+// client (imported transitively by ./app.js) is constructed.
+import "./lib/db-url-setup.js";
 import serverless from "serverless-http";
 import { createApp } from "./app.js";
 
