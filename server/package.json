@@ -13,7 +13,7 @@
     "prisma:studio": "prisma studio",
     "db:push": "prisma db push",
     "seed": "node prisma/seed.js",
-    "seed:reset": "prisma migrate reset --force && node prisma/seed.js",
+    "seed:reset": "node prisma/seed-guard.js && prisma migrate reset --force && node prisma/seed.js",
     "seed:courses": "node prisma/seed-courses.js",
     "add:courses": "node prisma/add-courses.js",
     "update:labs": "node prisma/update-labs.js",
