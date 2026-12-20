@@ -54,6 +54,15 @@ async function alreadyOwned(userId, itemType, link) {
 // is demonstrable offline. With a Stripe key we create a real test-mode
 // Checkout Session and mark the purchase PAID on webhook / confirm.
 export async function createCheckout({ user, itemType, itemId }) {
+  // Never hand out free purchases on the live site just because the Stripe key
+  // is missing. Fail before anything is written (see env.paymentsMockBlocked).
+  if (env.paymentsMockBlocked) {
+    throw new ApiError(
+      503,
+      "Payments are not configured on this server yet, so no purchase was made. Please try again later."
+    );
+  }
+
   const { amountCents, name, link } = await resolveItem(itemType, itemId);
 
   if (await alreadyOwned(user.id, itemType, link)) {
