@@ -21,7 +21,8 @@
     "generate:content": "node prisma/generate-content.js",
     "pg:embedded": "node scripts/pg-embedded.js",
     "reseed:recipes": "node prisma/reseed-recipes.js",
-    "test": "node scripts/smoke.mjs"
+    "test": "node scripts/smoke.mjs",
+    "check:config": "node scripts/check-config-guards.mjs"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
