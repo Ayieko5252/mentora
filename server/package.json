@@ -41,7 +41,7 @@
     "pdfkit": "^0.19.1",
     "serverless-http": "^4.0.0",
     "stripe": "^17.4.0",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   },
   "optionalDependencies": {
     "embedded-postgres": "^18.4.0-beta.17"
