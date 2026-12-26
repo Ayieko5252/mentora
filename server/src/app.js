@@ -43,7 +43,7 @@ export function createApp() {
     rateLimit({ windowMs: 15 * 60 * 1000, max: 1000, standardHeaders: true, legacyHeaders: false })
   );
 
-  app.get("/api/health", (_req, res) => res.json({ status: "ok", mode: env.paymentsMockMode ? "mock-payments" : "stripe" }));
+  app.get("/api/health", (_req, res) => res.json({ status: "ok", mode: env.paymentsMockBlocked ? "payments-disabled" : env.paymentsMockMode ? "mock-payments" : "stripe" }));
 
   // Public food photos used by recipe cards & booklets.
   const mediaDir = serverPath("prisma", "data", "food");

@@ -14,6 +14,12 @@
 //
 // For a public deployment, skip the demo logins and create your own admin:
 //   SEED_DEMO_USERS=false ADMIN_EMAIL=you@example.com ADMIN_PASSWORD=... npm run seed
+//
+// SAFETY (see ./seed-guard.js): this script deletes users, purchases and all
+// content before seeding. It refuses to run against anything that looks like
+// production (incl. any non-local DATABASE_URL) unless ALLOW_SEED=true, and it
+// never wipes existing data without ALLOW_SEED=true. Demo users are only
+// created by default against a local database.
 // ---------------------------------------------------------------------------
 
 import "dotenv/config";
@@ -28,13 +34,18 @@ import {
 } from "./seed-content.js";
 import { buildPvsystCourse } from "./pvsyst.js";
 import { imageUrlFor } from "./food-images.js";
+import { assertSeedAllowed, assertWipeAllowed, looksLikeProduction } from "./seed-guard.js";
 
 const COURSE_LIMIT = Number(process.env.COURSE_LIMIT || 200);
 const PROGRAMMING_LIMIT = Number(process.env.PROGRAMMING_LIMIT || 30);
 const RECIPE_LIMIT = Number(process.env.RECIPE_LIMIT || 1000);
-// Demo logins are for local development. Seeds for a public deployment should
-// set SEED_DEMO_USERS=false and provide ADMIN_EMAIL / ADMIN_PASSWORD instead.
-const SEED_DEMO_USERS = (process.env.SEED_DEMO_USERS ?? "true").toLowerCase() !== "false";
+// Demo logins are for local development only: their passwords are public.
+// They are created by default only against a local database; anywhere else
+// they need an explicit SEED_DEMO_USERS=true (never do that on production).
+// Seeds for a public deployment should provide ADMIN_EMAIL / ADMIN_PASSWORD.
+const SEED_DEMO_USERS = looksLikeProduction
+  ? (process.env.SEED_DEMO_USERS || "").toLowerCase() === "true"
+  : (process.env.SEED_DEMO_USERS ?? "true").toLowerCase() !== "false";
 
 async function reset() {
   console.log("Clearing existing data...");
@@ -307,9 +318,22 @@ async function seedSampleAccess(learner) {
   }
 }
 
+async function hasExistingData() {
+  const [users, courses, recipes, disciplines] = await Promise.all([
+    prisma.user.count(),
+    prisma.course.count(),
+    prisma.recipe.count(),
+    prisma.discipline.count(),
+  ]);
+  return users + courses + recipes + disciplines > 0;
+}
+
 async function main() {
   const start = Date.now();
-  await reset();
+  assertSeedAllowed("seed.js");
+  const hasData = await hasExistingData();
+  assertWipeAllowed("seed.js", hasData);
+  if (hasData) await reset();
   const { learner } = await seedUsers();
   const { engineeringTools, programming, cooking } = await seedDisciplines();
 

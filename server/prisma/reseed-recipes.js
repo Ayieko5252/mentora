@@ -6,11 +6,16 @@ import "dotenv/config";
 import { prisma } from "../src/lib/prisma.js";
 import { generateRecipeDescriptors, RECIPES_PER_BOOKLET } from "./seed-content.js";
 import { imageUrlFor } from "./food-images.js";
+import { assertSeedAllowed, assertWipeAllowed } from "./seed-guard.js";
 
 const RECIPE_LIMIT = Number(process.env.RECIPE_LIMIT || 1000);
 
 async function main() {
   const start = Date.now();
+  // Deleting recipes/booklets also unlinks buyers' purchases (onDelete: SetNull),
+  // so this always needs ALLOW_SEED=true, and refuses on production without it.
+  assertSeedAllowed("reseed-recipes.js");
+  assertWipeAllowed("reseed-recipes.js", (await prisma.recipe.count()) + (await prisma.booklet.count()) > 0);
   console.log("Clearing recipes & booklets...");
   await prisma.bookletRecipe.deleteMany();
   await prisma.booklet.deleteMany();

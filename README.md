@@ -98,6 +98,11 @@ npm run prisma:generate
 npm run prisma:migrate      # creates tables (migration name: init)
 npm run seed                # 200 courses + 1000 recipes + booklets + demo users
 ```
+> **Seeding deletes data.** On an empty local database `npm run seed` just
+> works. Re-seeding a database that already has data needs `ALLOW_SEED=true`,
+> and the seed refuses to run at all against a production-looking database
+> (any non-local `DATABASE_URL`, `NODE_ENV=production` or Netlify) unless
+> `ALLOW_SEED=true` is set. See `docs/RELEASE.md` before touching a live database.
 > The full seed inserts ~140k rows and takes a couple of minutes. For a quick
 > demo with the **same structure** but less volume:
 > ```bash
@@ -117,11 +122,12 @@ npm run dev                 # http://localhost:5173
 ```
 Vite proxies `/api` to the backend, so no CORS setup is needed in dev.
 
-### Demo logins
-| Role    | Email                | Password     |
-|---------|----------------------|--------------|
-| Learner | learner@mentora.dev  | Learner123!  |
-| Admin   | admin@mentora.dev    | Admin123!    |
+### Demo logins (local only)
+A local seed creates two demo accounts, `learner@mentora.dev` and
+`admin@mentora.dev`. Their passwords are in `server/prisma/seed.js` (local
+only). Never create these accounts on a deployed site: anyone who reads this
+public repo could sign in as admin. The seed refuses to create them against a
+non-local database unless you explicitly set `SEED_DEMO_USERS=true`.
 
 The demo learner already owns one course and one recipe so the dashboard is populated.
 
